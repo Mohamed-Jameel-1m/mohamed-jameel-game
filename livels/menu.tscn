@@ -1,0 +1,286 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://livels/menu.gd" id="1_menu"]
+
+[sub_resource type="Shader" id="Shader_blur"]
+code = "shader_type canvas_item;
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;
+uniform float blur_amount : hint_range(0.0, 6.0) = 3.2;
+uniform vec4 tint_color : source_color = vec4(0.04, 0.05, 0.09, 0.45);
+
+void fragment() {
+	vec2 ps = SCREEN_PIXEL_SIZE * blur_amount * 2.5;
+	vec4 col = texture(SCREEN_TEXTURE, SCREEN_UV) * 0.20;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(ps.x, 0.0)) * 0.12;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(-ps.x, 0.0)) * 0.12;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(0.0, ps.y)) * 0.12;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(0.0, -ps.y)) * 0.12;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(ps.x, ps.y)) * 0.08;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(-ps.x, ps.y)) * 0.08;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(ps.x, -ps.y)) * 0.08;
+	col += texture(SCREEN_TEXTURE, SCREEN_UV + vec2(-ps.x, -ps.y)) * 0.08;
+	COLOR = mix(col, vec4(tint_color.rgb, 1.0), tint_color.a);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = SubResource("Shader_blur")
+shader_parameter/blur_amount = 3.5
+shader_parameter/tint_color = Color(0.04, 0.05, 0.09, 0.48)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_menu"]
+sky_top_color = Color(0.06, 0.04, 0.12, 1)
+sky_horizon_color = Color(0.28, 0.12, 0.16, 1)
+ground_horizon_color = Color(0.28, 0.12, 0.16, 1)
+
+[sub_resource type="Sky" id="Sky_menu"]
+sky_material = SubResource("ProceduralSkyMaterial_menu")
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 2
+sky = SubResource("Sky_menu")
+fog_enabled = true
+fog_light_color = Color(0.18, 0.08, 0.12, 1)
+fog_density = 0.025
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_floor"]
+size = Vector3(40, 0.2, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg_floor"]
+albedo_color = Color(0.14, 0.18, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.07, 0.08, 0.12, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.52, 0.16, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 34.0
+content_margin_top = 28.0
+content_margin_right = 34.0
+content_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+bg_color = Color(0.18, 0.22, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="BgViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="BgViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="BgViewportContainer/SubViewport"]
+environment = SubResource("Environment_menu")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="BgViewportContainer/SubViewport"]
+transform = Transform3D(0.866, -0.35, 0.35, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+light_color = Color(1, 0.82, 0.72, 1)
+light_energy = 1.2
+
+[node name="CameraPivot" type="Node3D" parent="BgViewportContainer/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="Camera3D" type="Camera3D" parent="BgViewportContainer/SubViewport/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.96, 0.28, 0, -0.28, 0.96, 0, 1.4, 6.2)
+
+[node name="Floor" type="MeshInstance3D" parent="BgViewportContainer/SubViewport"]
+material_override = SubResource("StandardMaterial3D_bg_floor")
+mesh = SubResource("BoxMesh_bg_floor")
+
+[node name="Actors" type="Node3D" parent="BgViewportContainer/SubViewport"]
+
+[node name="BlurOverlay" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_blur")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 36
+text = "Mohamed Jameel"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Subtitle"
+horizontal_alignment = 1
+
+[node name="LevelsVBox" type="VBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BottomRow" type="HBoxContainer" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/MainCard/VBox/BottomRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MainCard/VBox/BottomRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+text = "Quit"
+
+[node name="ControlsHint" type="Label" parent="CenterContainer/MainCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "Controls"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SettingsCard" type="PanelContainer" parent="CenterContainer"]
+visible = false
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/SettingsCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SettingsTitle" type="Label" parent="CenterContainer/SettingsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 32
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="LangRow" type="HBoxContainer" parent="CenterContainer/SettingsCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LangLabel" type="Label" parent="CenterContainer/SettingsCard/VBox/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Language"
+
+[node name="LangOption" type="OptionButton" parent="CenterContainer/SettingsCard/VBox/LangRow"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="VolRow" type="VBoxContainer" parent="CenterContainer/SettingsCard/VBox"]
+layout_mode = 2
+
+[node name="VolLabel" type="Label" parent="CenterContainer/SettingsCard/VBox/VolRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Volume: 85%"
+
+[node name="VolSlider" type="HSlider" parent="CenterContainer/SettingsCard/VBox/VolRow"]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SensRow" type="VBoxContainer" parent="CenterContainer/SettingsCard/VBox"]
+layout_mode = 2
+
+[node name="SensLabel" type="Label" parent="CenterContainer/SettingsCard/VBox/SensRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Sensitivity"
+
+[node name="SensSlider" type="HSlider" parent="CenterContainer/SettingsCard/VBox/SensRow"]
+layout_mode = 2
+min_value = 0.001
+max_value = 0.012
+step = 0.0005
+value = 0.004
+
+[node name="FovRow" type="VBoxContainer" parent="CenterContainer/SettingsCard/VBox"]
+layout_mode = 2
+
+[node name="FovLabel" type="Label" parent="CenterContainer/SettingsCard/VBox/FovRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "FOV: 75"
+
+[node name="FovSlider" type="HSlider" parent="CenterContainer/SettingsCard/VBox/FovRow"]
+layout_mode = 2
+min_value = 60.0
+max_value = 100.0
+step = 1.0
+value = 75.0
+
+[node name="ResetButton" type="Button" parent="CenterContainer/SettingsCard/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reset Progress"
+
+[node name="BackButton" type="Button" parent="CenterContainer/SettingsCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+text = "Back"
+
+[connection signal="pressed" from="CenterContainer/MainCard/VBox/BottomRow/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainCard/VBox/BottomRow/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="item_selected" from="CenterContainer/SettingsCard/VBox/LangRow/LangOption" to="." method="_on_lang_selected"]
+[connection signal="value_changed" from="CenterContainer/SettingsCard/VBox/VolRow/VolSlider" to="." method="_on_vol_changed"]
+[connection signal="value_changed" from="CenterContainer/SettingsCard/VBox/SensRow/SensSlider" to="." method="_on_sens_changed"]
+[connection signal="value_changed" from="CenterContainer/SettingsCard/VBox/FovRow/FovSlider" to="." method="_on_fov_changed"]
+[connection signal="pressed" from="CenterContainer/SettingsCard/VBox/ResetButton" to="." method="_on_reset_pressed"]
+[connection signal="pressed" from="CenterContainer/SettingsCard/VBox/BackButton" to="." method="_on_back_pressed"]

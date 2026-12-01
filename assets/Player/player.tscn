@@ -1,0 +1,347 @@
+[gd_scene format=3 uid="uid://cut3swhech40e"]
+
+[ext_resource type="Script" uid="uid://fddxk15yh17e" path="res://assets/Player/player.gd" id="1_xg5j1"]
+[ext_resource type="PackedScene" uid="uid://bdu68npnca5cq" path="res://assets/Player/gun.tscn" id="2_qm3y6"]
+[ext_resource type="Texture2D" path="res://assets/Sprites/crosshair.png" id="3_crosshair"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wlarf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.12, 0.13, 0.16, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.18, 0.78, 0.35, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bg"]
+bg_color = Color(0.12, 0.04, 0.08, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.2, 0.25, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_fill"]
+bg_color = Color(0.85, 0.12, 0.22, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
+bg_color = Color(0.08, 0.1, 0.14, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.65, 0.15, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.09, 0.13, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.55, 0.15, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+
+[node name="player" type="CharacterBody3D" unique_id=197505127]
+script = ExtResource("1_xg5j1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1654812074]
+shape = SubResource("CapsuleShape3D_wlarf")
+
+[node name="head" type="Node3D" parent="." unique_id=1986933323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.679, 0)
+
+[node name="Camera3D" type="Camera3D" parent="head" unique_id=1895910118]
+
+[node name="Flashlight" type="SpotLight3D" parent="head/Camera3D" unique_id=1895910119]
+light_energy = 1.6
+spot_range = 34.0
+spot_angle = 40.0
+
+[node name="gun" parent="head" unique_id=823471497 instance=ExtResource("2_qm3y6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56622493, -0.5205951, -0.6622714)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2001001001]
+process_mode = 3
+
+[node name="DamageFlash" type="ColorRect" parent="HUD" unique_id=2001001002]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.85, 0.05, 0.05, 0)
+
+[node name="Crosshair" type="TextureRect" parent="HUD" unique_id=2001001003]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_crosshair")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MarginTopLeft" type="MarginContainer" parent="HUD" unique_id=2001001004]
+offset_right = 460.0
+offset_bottom = 70.0
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+
+[node name="LevelLabel" type="Label" parent="HUD/MarginTopLeft" unique_id=2001001005]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "Level 1"
+
+[node name="MarginTopRight" type="MarginContainer" parent="HUD" unique_id=2001001006]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MarginTopRight"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ZombiesLabel" type="Label" parent="HUD/MarginTopRight/VBox" unique_id=2001001007]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "Zombies: 0"
+horizontal_alignment = 2
+
+[node name="KillsLabel" type="Label" parent="HUD/MarginTopRight/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20
+text = "Kills: 0"
+horizontal_alignment = 2
+
+[node name="BossBarContainer" type="VBoxContainer" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 22.0
+offset_right = 300.0
+offset_bottom = 94.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="BossNameLabel" type="Label" parent="HUD/BossBarContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.32, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "ZOMBIE KING (BOSS)"
+horizontal_alignment = 1
+
+[node name="BossHealthBar" type="ProgressBar" parent="HUD/BossBarContainer"]
+custom_minimum_size = Vector2(600, 28)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_boss_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_fill")
+value = 100.0
+show_percentage = false
+
+[node name="BossHPLabel" type="Label" parent="HUD/BossBarContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "1200 / 1200"
+horizontal_alignment = 1
+
+[node name="ToastPanel" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 110.0
+offset_right = 240.0
+offset_bottom = 162.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_toast")
+
+[node name="ToastLabel" type="Label" parent="HUD/ToastPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Notification"
+horizontal_alignment = 1
+
+[node name="MarginBottomLeft" type="MarginContainer" parent="HUD" unique_id=2001001008]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -125.0
+offset_right = 340.0
+grow_vertical = 0
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="HUD/MarginBottomLeft" unique_id=2001001009]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BoostLabel" type="Label" parent="HUD/MarginBottomLeft/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "BOOST!"
+
+[node name="HealthLabel" type="Label" parent="HUD/MarginBottomLeft/VBox" unique_id=2001001010]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20
+text = "Health: 100 / 100"
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/MarginBottomLeft/VBox" unique_id=2001001011]
+custom_minimum_size = Vector2(280, 24)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="MarginBottomRight" type="MarginContainer" parent="HUD" unique_id=2001001012]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -70.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="AmmoLabel" type="Label" parent="HUD/MarginBottomRight" unique_id=2001001013]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.75)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 26
+text = "Ammo: 15 / 90"
+horizontal_alignment = 2
+
+[node name="ResultPanel" type="PanelContainer" parent="HUD" unique_id=2001001014]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/ResultPanel" unique_id=2001001015]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ResultTitle" type="Label" parent="HUD/ResultPanel/VBox" unique_id=2001001016]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Result"
+horizontal_alignment = 1
+
+[node name="ResultSubtitle" type="Label" parent="HUD/ResultPanel/VBox" unique_id=2001001017]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Details"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="VBoxContainer" parent="HUD/ResultPanel/VBox" unique_id=2001001018]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResumeButton" type="Button" parent="HUD/ResultPanel/VBox/Buttons" unique_id=2001001019]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Resume"
+
+[node name="NextButton" type="Button" parent="HUD/ResultPanel/VBox/Buttons" unique_id=2001001020]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Next Level"
+
+[node name="RetryButton" type="Button" parent="HUD/ResultPanel/VBox/Buttons" unique_id=2001001021]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Retry"
+
+[node name="MenuButton" type="Button" parent="HUD/ResultPanel/VBox/Buttons" unique_id=2001001022]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Main Menu"
+
+[connection signal="pressed" from="HUD/ResultPanel/VBox/Buttons/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="HUD/ResultPanel/VBox/Buttons/NextButton" to="." method="_on_next_button_pressed"]
+[connection signal="pressed" from="HUD/ResultPanel/VBox/Buttons/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="HUD/ResultPanel/VBox/Buttons/MenuButton" to="." method="_on_menu_button_pressed"]

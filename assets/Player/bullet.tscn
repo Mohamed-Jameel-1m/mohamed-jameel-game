@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://rad6ayo5kun7"]
+
+[ext_resource type="Script" uid="uid://d2kfbk4six7it" path="res://assets/Player/bullet.gd" id="1_bullet"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jbtjr"]
+albedo_color = Color(0.7809278, 0.64731526, 7.70092e-07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_apsbx"]
+size = Vector3(0.05, 0.05, 0.25)
+
+[sub_resource type="Skin" id="Skin_pd3l4"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_apsbx"]
+radius = 0.06
+height = 0.26
+
+[node name="bullet" type="Area3D" unique_id=472632897]
+script = ExtResource("1_bullet")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2027165637]
+material_overlay = SubResource("StandardMaterial3D_jbtjr")
+mesh = SubResource("BoxMesh_apsbx")
+skin = SubResource("Skin_pd3l4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=621685729]
+transform = Transform3D(1, 0, 0, 0, 0.003937071, -0.99999225, 0, 0.99999225, 0.003937071, 0, -4.7098983e-06, -0.0011962862)
+shape = SubResource("CapsuleShape3D_apsbx")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
